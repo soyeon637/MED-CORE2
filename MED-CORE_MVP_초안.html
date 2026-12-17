@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MED-CORE MVP 초안 · 격오지 부대 예방의료 AI</title>
+<style>
+  :root{
+    --g900:#0B3B26; --g800:#0F4D32; --g700:#146B45; --g600:#1A8754; --g500:#22A565;
+    --g300:#8FD6AE; --g100:#E3F4EA; --g50:#F3FAF6;
+    --ink:#16241D; --sub:#5A6B62; --line:#D7E6DD; --bg:#F6F9F7; --white:#fff;
+    --warn:#E9A925; --warnbg:#FFF6E0; --danger:#C8471F; --dangerbg:#FDECE6;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  button{font:inherit;cursor:pointer}
+  header{background:linear-gradient(120deg,var(--g900),var(--g700));color:#fff}
+  .top{max-width:1200px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand h1{margin:0;font-size:26px;letter-spacing:1px;font-weight:800}
+  .brand h1 span{color:var(--g300)}
+  .brand p{margin:0;font-size:13px;opacity:.85}
+  .meta{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .pill{font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25)}
+  .hero{max-width:1200px;margin:0 auto;padding:8px 24px 26px}
+  .hero h2{margin:6px 0 4px;font-size:22px}
+  .hero p{margin:0;opacity:.85;font-size:14px}
+  nav{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;gap:6px}
+  nav button{border:0;background:transparent;color:#d6efe1;padding:12px 18px;border-radius:12px 12px 0 0;font-weight:700;font-size:15px}
+  nav button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.18);margin-right:6px;font-size:12px}
+  nav button.on{background:var(--bg);color:var(--g800)}
+  nav button.on .n{background:var(--g600);color:#fff}
+  main{max-width:1200px;margin:0 auto;padding:22px 24px 40px}
+  .panel{display:none}.panel.on{display:block}
+  .grid{display:grid;gap:16px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:1.4fr 1fr}
+  @media(max-width:900px){.g3,.g2{grid-template-columns:1fr}}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h3{margin:0 0 4px;font-size:16px}
+  .card .desc{margin:0 0 14px;color:var(--sub);font-size:13px}
+  .kpi{display:flex;flex-direction:column;gap:2px}
+  .kpi b{font-size:30px;color:var(--g700)}
+  .kpi.warn b{color:#B07A00}.kpi.danger b{color:var(--danger)}
+  .kpi span{font-size:13px;color:var(--sub)}
+  label{font-size:13px;color:var(--sub);display:block;margin-bottom:4px}
+  select,input[type=number],input[type=text],textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+  textarea{min-height:96px;resize:vertical}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  .row>div{flex:1;min-width:150px}
+  .btn{border:1px solid var(--g600);background:var(--g600);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700;font-size:14px}
+  .btn:hover{background:var(--g700)}
+  .btn.ghost{background:#fff;color:var(--g700)}
+  .btn.ghost:hover{background:var(--g50)}
+  .btn.warn{background:var(--warn);border-color:var(--warn);color:#3a2a00}
+  .btn.danger{background:var(--danger);border-color:var(--danger)}
+  .btn.sm{padding:6px 10px;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{font-size:12px;color:var(--sub);text-align:left;font-weight:600;padding:8px;border-bottom:1px solid var(--line);background:var(--g50)}
+  td{padding:9px 8px;border-bottom:1px solid var(--line)}
+  tr.hi td{background:#FFFBF0}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+  .t-ok{background:var(--g100);color:var(--g700)}
+  .t-warn{background:var(--warnbg);color:#9A6A00}
+  .t-danger{background:var(--dangerbg);color:var(--danger)}
+  .bar{height:8px;border-radius:99px;background:#EAF0EC;overflow:hidden;width:110px;display:inline-block;vertical-align:middle;margin-right:6px}
+  .bar i{display:block;height:100%}
+  .note{font-size:12px;color:var(--sub);margin-top:10px}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cmp{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+  .cmp .t{font-size:30px;font-weight:800;color:var(--g700)}
+  .cmp.low .t{color:var(--danger)}
+  .flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+  .flow .st{flex:1;min-width:180px;background:var(--g50);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .flow .st b{color:var(--g700)}
+  .flow .st.cur{background:var(--g600);color:#fff;border-color:var(--g600)}
+  .flow .st.cur b{color:#fff}
+  .monitor{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .sol{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;border-left:5px solid var(--g500)}
+  .sol.warn{border-left-color:var(--warn);background:#FFFCF3}
+  .sol.danger{border-left-color:var(--danger);background:#FFF7F4}
+  .sol .hd{display:flex;justify-content:space-between;align-items:center}
+  .sol .v{display:flex;gap:10px;white-space:nowrap;margin:6px 0;font-size:13px;color:var(--sub)}
+  .sol .v b{color:var(--ink);font-size:18px}
+  .sol svg{width:100%;height:54px}
+  .alert{border-radius:14px;padding:16px;background:var(--warnbg);border:1px solid #F2D58A;margin-bottom:12px}
+  .alert.danger{background:var(--dangerbg);border-color:#F0B9A6}
+  .alert h4{margin:0 0 4px}
+  .alert ol{margin:8px 0 12px;padding-left:20px}
+  .log{font-size:13px;max-height:220px;overflow:auto}
+  .log div{padding:6px 0;border-bottom:1px dashed var(--line)}
+  .log time{color:var(--g700);font-weight:700;margin-right:6px}
+  .sbar{display:grid;grid-template-columns:52px 1fr;gap:10px;margin-bottom:10px}
+  .sbar .L{background:var(--g700);color:#fff;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:22px}
+  .sent{display:none;margin-top:12px;padding:12px;border-radius:12px;background:var(--g100);color:var(--g800);font-weight:700}
+  .empty{color:var(--sub);font-size:14px;padding:18px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+  footer{max-width:1200px;margin:0 auto;padding:0 24px 40px;color:var(--sub);font-size:12px}
+  .principle{background:var(--g900);color:#dff2e7;border-radius:var(--radius);padding:14px 18px;font-size:13px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <svg width="44" height="50" viewBox="0 0 44 50" aria-hidden="true">
+        <path d="M22 2 L41 9 V24 C41 37 32 45 22 48 C12 45 3 37 3 24 V9 Z" fill="#fff"/>
+        <path d="M22 5 L38 11 V24 C38 35 30 42 22 45 C14 42 6 35 6 24 V11 Z" fill="#1A8754"/>
+        <polyline points="10,25 16,25 19,17 23,33 26,21 28,25 34,25" fill="none" stroke="#F3C34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h1>MED<span>-</span>CORE</h1>
+        <p>국방 예방의료 통합 AI</p>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="pill">MVP 초안 · 1단계 범위</span>
+      <span class="pill">가상 데이터 시연</span>
+      <span class="pill" id="clock">--:--</span>
+    </div>
+  </div>
+  <div class="hero">
+    <h2>쓰러지기 전에 알려 주는 격오지 부대 예방의료 AI</h2>
+    <p>근무표로 고위험 대원을 먼저 선별하고, 선별 인원의 생체 추세로 약 20분 먼저 경고하고, SBAR 보고서를 자동으로 정리합니다.</p>
+  </div>
+  <nav>
+    <button class="on" data-tab="p1"><span class="n">1</span>훈련 전 · 예측</button>
+    <button data-tab="p2"><span class="n">2</span>훈련 중 · 경고</button>
+    <button data-tab="p3"><span class="n">3</span>위기 시 · SBAR 보고</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ===== 1. 예측 ===== -->
+  <section class="panel on" id="p1">
+    <div class="grid g3" style="margin-bottom:16px">
+      <div class="card kpi"><span>오늘 훈련 인원</span><b id="k-total">0</b><span>2소대 (가명처리)</span></div>
+      <div class="card kpi danger"><span>고위험 대원</span><b id="k-high">0</b><span>패치 지급 권고</span></div>
+      <div class="card kpi warn"><span>주의 대원</span><b id="k-mid">0</b><span>휴식 간격 단축 권고</span></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3>훈련 조건</h3>
+      <p class="desc">훈련 종류와 기상을 정하면 대원별 피로 누적도와 경고 기준이 다시 계산됩니다.</p>
+      <div class="row">
+        <div><label>훈련 종류</label>
+          <select id="c-type">
+            <option value="heat">혹서기 행군 (온열질환)</option>
+            <option value="cold">혹한기 경계·훈련 (저체온증)</option>
+          </select></div>
+        <div><label>예보 기온 (°C)</label><input type="number" id="c-temp" value="33"></div>
+        <div><label>훈련 시간 (시간)</label><input type="number" id="c-hours" value="4" min="1" max="12"></div>
+        <div style="flex:0 0 auto;display:flex;gap:8px">
+          <button class="btn ghost" id="btn-sample">CSV 양식 받기</button>
+          <label class="btn ghost" style="margin:0;color:var(--g700)">근무표 CSV 올리기<input type="file" id="csv" accept=".csv" hidden></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="align-items:center;margin-bottom:8px">
+        <div><h3>오늘의 고위험 대원 선별 리스트</h3><p class="desc" style="margin:0">피로 누적도가 높은 순서입니다. 체크한 대원에게 무발광 흉부 패치를 지급합니다.</p></div>
+        <div style="flex:0 0 auto"><button class="btn" id="btn-start">선별 인원 패치 지급 → 훈련 시작</button></div>
+      </div>
+      <div style="overflow:auto">
+      <table>
+        <thead><tr><th>패치</th><th>대원</th><th>분대</th><th>전날 수면</th><th>최근 3일 야간·새벽 근무</th><th>기준선 체온</th><th>피로 누적도</th><th>개인 경고 기준</th><th>판정</th></tr></thead>
+        <tbody id="roster"></tbody>
+      </table>
+      </div>
+      <p class="note">피로 누적도 = 수면 부족 + 야간·새벽 근무 누적 + 기상·훈련 강도 + 입대 초기 기준선 차이를 합친 MVP용 가중치 계산입니다. 기준값은 예시이며 실제 기준은 의무 인력이 정합니다.</p>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>같은 소대, 다른 경고 기준</h3>
+      <p class="desc">피로가 쌓인 대원은 경고 기준을 낮춰 더 일찍 알립니다.</p>
+      <div class="compare" id="compare"></div>
+    </div>
+  </section>
+
+  <!-- ===== 2. 경고 ===== -->
+  <section class="panel" id="p2">
+    <div class="principle">엣지 단말에서 최근 30분 생체 추세를 분석합니다. 외부망 없이 패치–간부 단말–부대 서버 안에서만 동작하는 구조를 가정한 시연입니다.</div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="row" style="align-items:center;margin-bottom:12px">
+          <div><h3>선별 인원 실시간 모니터링</h3><p class="desc" style="margin:0">훈련 경과 <b id="elapsed">0</b>분 · 1초 = 훈련 2분</p></div>
+          <div style="flex:0 0 auto;display:flex;gap:8px">
+            <button class="btn" id="btn-play">▶ 시뮬레이션 재생</button>
+            <button class="btn ghost" id="btn-reset">처음부터</button>
+          </div>
+        </div>
+        <div class="monitor" id="monitor"><div class="empty">1단계에서 패치를 지급할 대원을 고르고 훈련을 시작하세요.</div></div>
+      </div>
+      <div>
+        <div id="alerts"><div class="card"><h3>간부 단말 알림</h3><p class="desc" style="margin:0">위험 도달 예상 20분 이내가 되면 이곳에 경고와 처치 안내가 나타납니다.</p></div></div>
+        <div class="card" style="margin-top:12px">
+          <h3>처치·조치 기록</h3>
+          <p class="desc">SBAR 보고서에 자동으로 들어갑니다.</p>
+          <div class="log" id="log"><div style="color:var(--sub)">아직 기록이 없습니다.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3. SBAR ===== -->
+  <section class="panel" id="p3">
+    <div class="flow" style="margin-bottom:16px">
+      <div class="st"><b>① 이상 징후</b><br>생체 추세 자동 첨부</div>
+      <div class="st"><b>② 현장 처치</b><br>조치 기록 자동 정리</div>
+      <div class="st cur"><b>③ SBAR 작성</b><br>간부가 확인·수정</div>
+      <div class="st"><b>④ 동시 전송</b><br>지통실 · 의무대 (폐쇄망)</div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>SBAR 보고서 초안</h3>
+        <p class="desc">AI가 정리한 초안입니다. 간부가 확인하고 고친 뒤 전송합니다.</p>
+        <div class="row" style="margin-bottom:12px">
+          <div><label>대상 대원</label><select id="s-who"></select></div>
+          <div style="flex:0 0 auto"><button class="btn ghost" id="btn-fill">추세·기록으로 다시 채우기</button></div>
+        </div>
+        <div class="sbar"><div class="L">S</div><div><label>Situation · 상황</label><textarea id="s-s"></textarea></div></div>
+        <div class="sbar"><div class="L">B</div><div><label>Background · 배경</label><textarea id="s-b"></textarea></div></div>
+        <div class="sbar"><div class="L">A</div><div><label>Assessment · 평가 (추세 요약, 진단 아님)</label><textarea id="s-a"></textarea></div></div>
+        <div class="sbar"><div class="L">R</div><div><label>Recommendation · 요청</label><textarea id="s-r"></textarea></div></div>
+        <div class="row">
+          <div style="flex:0 0 auto"><button class="btn" id="btn-send">지통실 · 의무대 동시 전송 (시연)</button></div>
+          <div style="flex:0 0 auto"><button class="btn ghost" id="btn-copy">텍스트 복사</button></div>
+        </div>
+        <div class="sent" id="sent"></div>
+      </div>
+      <div class="card">
+        <h3>훈련장 위험 기록</h3>
+        <p class="desc">경고와 보고가 쌓이면 다음 훈련의 기준 보정에 쓰입니다 (이후 단계).</p>
+        <div class="log" id="history"><div style="color:var(--sub)">전송된 보고가 없습니다.</div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="principle">운영 원칙 · AI는 추세 추정과 문서 정리만 돕고, 진단과 처치·후송 결정은 의무 인력과 지휘관이 합니다. 20분 선제 경고는 목표 성능이며 아직 검증 전입니다.</div>
+  MED-CORE MVP 초안 · 2026 동계 K-국방 보건의료 리더스캠프 9팀 · 화면의 모든 대원 정보는 가상 데이터입니다.
+</footer>
+
+<script>
+/* ---------- 데이터 ---------- */
+const SAMPLE = [
+  ["A 일병","1분대",7.5,0,36.6],["B 일병","2분대",3.5,3,36.9],["C 상병","1분대",6,1,36.7],
+  ["D 이병","3분대",4,2,37.0],["E 병장","2분대",7,0,36.5],["F 일병","3분대",5,2,36.8],
+  ["G 상병","1분대",3,3,36.9],["H 이병","2분대",6.5,1,36.6],["I 일병","3분대",8,0,36.5],
+  ["J 상병","2분대",5.5,1,36.8]
+];
+let roster = [];
+function load(rows){
+  roster = rows.map((r,i)=>({id:i,name:r[0],squad:r[1],sleep:+r[2],nights:+r[3],base:+r[4],patch:false}));
+  compute(); roster.forEach(s=>s.patch = s.level!=="ok");
+  renderRoster();
+}
+
+/* ---------- 피로 누적도 · 개인 경고 기준 ---------- */
+function compute(){
+  const type = val("c-type"), temp = +val("c-temp"), hours = +val("c-hours");
+  const env = type==="heat" ? Math.max(0,temp-28)*2 : Math.max(0,-temp)*1.5;
+  roster.forEach(s=>{
+    let score = Math.max(0,7-s.sleep)*9 + s.nights*10 + env + Math.max(0,hours-3)*3 + Math.max(0,(s.base-36.6))*25;
+    s.score = Math.min(100,Math.round(score));
+    s.level = s.score>=60?"high":s.score>=40?"mid":"ok";
+    const adj = Math.round(s.score/100*4)/10; // 최대 0.4°C 보정
+    s.thr = type==="heat" ? +(38.5-adj).toFixed(1) : +(35.5+adj).toFixed(1);
+  });
+  roster.sort((a,b)=>b.score-a.score);
+}
+const LBL={high:["고위험","t-danger","#C8471F"],mid:["주의","t-warn","#E9A925"],ok:["정상","t-ok","#22A565"]};
+function renderRoster(){
+  const type = val("c-type");
+  $("roster").innerHTML = roster.map(s=>{
+    const [t,c,col]=LBL[s.level];
+    return `<tr class="${s.level==='high'?'hi':''}">
+      <td><input type="checkbox" data-id="${s.id}" ${s.patch?"checked":""}></td>
+      <td><b>${s.name}</b></td><td>${s.squad}</td><td>${s.sleep}시간</td><td>${s.nights}회</td><td>${s.base.toFixed(1)}°C</td>
+      <td><span class="bar"><i style="width:${s.score}%;background:${col}"></i></span>${s.score}</td>
+      <td>${type==="heat"?"심부체온 ≥ ":"심부체온 ≤ "}<b>${s.thr.toFixed(1)}°C</b></td>
+      <td><span class="tag ${c}">${t}</span></td></tr>`;}).join("");
+  $("roster").querySelectorAll("input").forEach(cb=>cb.onchange=()=>{roster.find(s=>s.id==cb.dataset.id).patch=cb.checked});
+  $("k-total").textContent=roster.length;
+  $("k-high").textContent=roster.filter(s=>s.level==="high").length;
+  $("k-mid").textContent=roster.filter(s=>s.level==="mid").length;
+  const lo=[...roster].sort((a,b)=>a.score-b.score)[0], hi=roster[0];
+  if(lo&&hi){
+    const unit = type==="heat"?"심부체온 경고":"저체온 경고";
+    $("compare").innerHTML = `
+      <div class="cmp"><div>${lo.name}</div><div class="note" style="margin:2px 0 6px">수면 ${lo.sleep}시간 · 야간근무 ${lo.nights}회</div><div class="t">${lo.thr.toFixed(1)}°C</div><div>${unit}</div></div>
+      <div class="cmp low"><div>${hi.name}</div><div class="note" style="margin:2px 0 6px">수면 ${hi.sleep}시간 · 야간근무 ${hi.nights}회</div><div class="t">${hi.thr.toFixed(1)}°C</div><div>${unit}</div></div>`;
+  }
+}
+["c-type","c-temp","c-hours"].forEach(id=>$(id).addEventListener("change",()=>{
+  if(id==="c-type") $("c-temp").value = val("c-type")==="heat"?33:-12;
+  compute();renderRoster();resetSim();}));
+
+/* CSV */
+$("btn-sample").onclick=()=>{
+  const csv="대원(가명),분대,전날수면시간,최근3일야간근무,기준선체온\n"+SAMPLE.map(r=>r.join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="근무표_양식_가명.csv";a.click();
+};
+$("csv").onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  f.text().then(t=>{
+    const rows=t.replace(/^\ufeff/,"").trim().split(/\r?\n/).slice(1).map(l=>l.split(",").map(x=>x.trim())).filter(r=>r.length>=5&&!isNaN(+r[2]));
+    if(!rows.length){alert("읽을 수 있는 행이 없습니다. 양식을 확인해 주세요.");return;}
+    load(rows); resetSim();
+  });
+};
+
+/* ---------- 2. 시뮬레이션 ---------- */
+let sim={t:0,timer:null,mon:[]};
+const logs=[];
+function resetSim(){
+  clearInterval(sim.timer);sim.timer=null;sim.t=0;$("btn-play").textContent="▶ 시뮬레이션 재생";
+  const heat=val("c-type")==="heat";
+  sim.mon = roster.filter(s=>s.patch).map(s=>{
+    const k = (s.score/100);
+    return {s, temps:[s.base+ (heat?0.5:-0.3)], hr:[80+Math.round(k*15)],
+      drift: heat ? 0.004+k*0.012+Math.random()*0.002 : -(0.004+k*0.011+Math.random()*0.002),
+      rested:false, alerted:false, status:"ok", eta:null};
+  });
+  $("elapsed").textContent=0; renderMon(); $("alerts").innerHTML=defaultAlert();
+}
+function defaultAlert(){return `<div class="card"><h3>간부 단말 알림</h3><p class="desc" style="margin:0">위험 도달 예상 20분 이내가 되면 이곳에 경고와 처치 안내가 나타납니다.</p></div>`}
+function step(){
+  sim.t+=2; const heat=val("c-type")==="heat";
+  sim.mon.forEach(m=>{
+    const last=m.temps.at(-1);
+    let d = m.rested ? (heat?-0.03:0.03) : (m.status==="danger"?m.drift*0.4:m.drift);
+    m.temps.push(+(last+d*2+(Math.random()-.5)*0.03).toFixed(2));
+    m.hr.push(Math.max(70,Math.min(172,Math.round(m.hr.at(-1) + (m.rested?-4:Math.abs(m.drift)*120) + (Math.random()-.5)*3))));
+    if(m.temps.length>16) {m.temps.shift();m.hr.shift();} // 최근 30분
+    evaluate(m,heat);
+  });
+  $("elapsed").textContent=sim.t; renderMon(); renderAlerts();
+  if(sim.t>=+val("c-hours")*60){clearInterval(sim.timer);sim.timer=null;$("btn-play").textContent="▶ 시뮬레이션 재생";}
+}
+function slope(arr){ // 최소제곱 기울기 (°C/2분)
+  const n=arr.length; if(n<4) return 0;
+  let sx=0,sy=0,sxy=0,sxx=0; arr.forEach((y,x)=>{sx+=x;sy+=y;sxy+=x*y;sxx+=x*x});
+  return (n*sxy-sx*sy)/(n*sxx-sx*sx);
+}
+function evaluate(m,heat){
+  const cur=m.temps.at(-1), thr=m.s.thr, sl=slope(m.temps);
+  const reached = heat? cur>=thr : cur<=thr;
+  const toward = heat? sl>0.002 : sl<-0.002;
+  m.eta = (!reached && toward) ? Math.round((thr-cur)/sl*2) : null;
+  const prev=m.status;
+  m.status = reached ? "danger" : (m.eta!==null && m.eta<=20) ? "warn" : "ok";
+  if(m.status!=="ok" && prev==="ok") addLog(`${m.s.name} ${m.status==="danger"?"경고 기준 도달":"약 "+m.eta+"분 뒤 기준 도달 예상"} (심부체온 ${cur.toFixed(1)}°C)`);
+}
+function spark(m){
+  const w=240,h=54,min=Math.min(...m.temps,m.s.thr)-0.2,max=Math.max(...m.temps,m.s.thr)+0.2;
+  const y=v=>h-(v-min)/(max-min)*h, x=i=>i/15*w;
+  const pts=m.temps.map((v,i)=>`${x(i)},${y(v)}`).join(" ");
+  const col=m.status==="danger"?"#C8471F":m.status==="warn"?"#E9A925":"#1A8754";
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" x2="${w}" y1="${y(m.s.thr)}" y2="${y(m.s.thr)}" stroke="#C8471F" stroke-dasharray="4 4" stroke-width="1"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5"/></svg>`;
+}
+function renderMon(){
+  if(!sim.mon.length){$("monitor").innerHTML=`<div class="empty">1단계에서 패치를 지급할 대원을 고르고 훈련을 시작하세요.</div>`;return;}
+  $("monitor").innerHTML=sim.mon.map(m=>{
+    const tag={ok:["정상","t-ok"],warn:["주의","t-warn"],danger:["위험","t-danger"]}[m.status];
+    return `<div class="sol ${m.status}"><div class="hd"><b>${m.s.name} <span style="font-weight:400;color:var(--sub);font-size:13px">${m.s.squad}</span></b><span class="tag ${tag[1]}">${tag[0]}</span></div>
+      <div class="v"><span>심부체온 <b>${m.temps.at(-1).toFixed(1)}°C</b></span><span>심박 <b>${m.hr.at(-1)}</b></span><span>기준 <b>${m.s.thr.toFixed(1)}</b></span></div>
+      ${spark(m)}
+      <div class="note" style="margin-top:2px">${m.rested?"휴식 조치 중 · ":""}${m.status==="danger"?"개인 경고 기준 도달":m.eta!==null?"기준 도달 예상 약 "+m.eta+"분":"최근 30분 추세 안정"}</div></div>`}).join("");
+}
+function renderAlerts(){
+  const list=sim.mon.filter(m=>m.status!=="ok"&&!m.rested);
+  if(!list.length){$("alerts").innerHTML=defaultAlert();return;}
+  const heat=val("c-type")==="heat";
+  const steps = heat
+    ? ["그늘로 이동, 장구·군장 해제","수분 공급 후 10분 뒤 재확인","의식 변화·구토 시 즉시 후송 요청"]
+    : ["바람 피할 곳으로 이동, 젖은 옷 교체","보온포·핫팩으로 몸통부터 보온","떨림 멈춤·의식 변화 시 즉시 후송 요청"];
+  $("alerts").innerHTML=list.map(m=>`
+    <div class="alert ${m.status==="danger"?"danger":""}">
+      <h4>${m.s.squad} ${m.s.name} · ${m.status==="danger"?"위험":"주의"}</h4>
+      <div style="font-size:14px">${heat?"심부체온 상승":"심부체온 하강"} 추세 · ${m.status==="danger"?"개인 경고 기준 도달":"약 "+m.eta+"분 뒤 기준 도달 예상"}</div>
+      <div style="font-weight:700;margin-top:8px">지금 할 일</div>
+      <ol>${steps.map(x=>`<li>${x}</li>`).join("")}</ol>
+      <div class="row"><div style="flex:0 0 auto"><button class="btn warn sm" onclick="rest(${m.s.id})">조기 휴식 지시</button></div>
+      <div style="flex:0 0 auto"><button class="btn danger sm" onclick="toSbar(${m.s.id})">SBAR 보고 작성</button></div></div>
+    </div>`).join("");
+}
+function rest(id){const m=sim.mon.find(m=>m.s.id===id);m.rested=true;addLog(`${m.s.name} 조기 휴식 지시, ${val("c-type")==="heat"?"그늘 이동·장구 해제·수분 공급":"보온 조치"}`);renderMon();renderAlerts();}
+function addLog(t){
+  const time=`T+${String(sim.t).padStart(3,"0")}분`;logs.push({time,t});
+  $("log").innerHTML=logs.slice().reverse().map(l=>`<div><time>${l.time}</time>${l.t}</div>`).join("");
+}
+$("btn-start").onclick=()=>{resetSim();logs.length=0;$("log").innerHTML="";addLog(`훈련 시작, 패치 지급 ${sim.mon.length}명`);tab("p2");play();};
+$("btn-play").onclick=play;
+function play(){
+  if(!sim.mon.length){alert("패치를 지급할 대원을 먼저 고르세요.");tab("p1");return;}
+  if(sim.timer){clearInterval(sim.timer);sim.timer=null;$("btn-play").textContent="▶ 시뮬레이션 재생";}
+  else{sim.timer=setInterval(step,500);$("btn-play").textContent="❚❚ 일시정지";}
+}
+$("btn-reset").onclick=()=>{resetSim();logs.length=0;$("log").innerHTML=`<div style="color:var(--sub)">아직 기록이 없습니다.</div>`;};
+
+/* ---------- 3. SBAR ---------- */
+function toSbar(id){fillWho();$("s-who").value=id;fill();tab("p3");}
+function fillWho(){
+  const src=sim.mon.length?sim.mon.map(m=>m.s):roster;
+  $("s-who").innerHTML=src.map(s=>`<option value="${s.id}">${s.squad} ${s.name}</option>`).join("");
+}
+function fill(){
+  const id=+$("s-who").value, s=roster.find(x=>x.id===id); if(!s) return;
+  const m=sim.mon.find(x=>x.s.id===id), heat=val("c-type")==="heat";
+  const cur=m?m.temps.at(-1).toFixed(1):"-", hr=m?m.hr.at(-1):"-", first=m?m.temps[0].toFixed(1):"-";
+  const acts=logs.filter(l=>l.t.includes(s.name)).map(l=>`${l.time} ${l.t}`).join("\n")||"기록 없음";
+  $("s-s").value=`${s.squad} ${s.name}, ${heat?"혹서기 행군":"혹한기 훈련"} 중 T+${sim.t}분. 심부체온 ${cur}°C, 심박 ${hr}회/분. 개인 경고 기준 ${s.thr.toFixed(1)}°C ${m&&m.status==="danger"?"도달":"근접"}.`;
+  $("s-b").value=`전날 수면 ${s.sleep}시간, 최근 3일 야간·새벽 근무 ${s.nights}회, 입대 초기 기준선 체온 ${s.base.toFixed(1)}°C. 피로 누적도 ${s.score}점으로 훈련 전 ${LBL[s.level][0]} 선별, 패치 착용. 예보 기온 ${val("c-temp")}°C.`;
+  $("s-a").value=`최근 30분 심부체온 ${first}→${cur}°C ${heat?"상승":"하강"} 추세${m&&m.eta!==null?", 약 "+m.eta+"분 뒤 기준 도달 예상":""}. ${heat?"온열질환":"저체온증"} 전조 가능성 (AI 추세 요약이며 진단이 아님).\n현장 조치:\n${acts}`;
+  $("s-r").value=`의무대: 상태 평가와 후송 여부 판단 요청.\n지통실: 후송 차량 위치 공유와 대기 요청. 10분 뒤 재측정 값 추가 보고 예정.`;
+  $("sent").style.display="none";
+}
+$("s-who").onchange=fill; $("btn-fill").onclick=fill;
+const sentList=[];
+$("btn-send").onclick=()=>{
+  const name=$("s-who").selectedOptions[0]?.textContent||"-";
+  const now=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+  $("sent").style.display="block";
+  $("sent").innerHTML=`✓ ${now} 지휘통제실 · 의무대 동시 수신 완료 (시연, 부대 폐쇄망 가정)`;
+  sentList.push(`<div><time>${now}</time>${name} SBAR 보고 전송 · T+${sim.t}분</div>`);
+  $("history").innerHTML=sentList.slice().reverse().join("");
+};
+$("btn-copy").onclick=()=>{
+  const t=`[MED-CORE SBAR] ${$("s-who").selectedOptions[0]?.textContent||""}\nS: ${$("s-s").value}\nB: ${$("s-b").value}\nA: ${$("s-a").value}\nR: ${$("s-r").value}`;
+  navigator.clipboard?.writeText(t).then(()=>{$("btn-copy").textContent="복사됨";setTimeout(()=>$("btn-copy").textContent="텍스트 복사",1500)});
+};
+
+/* ---------- 공통 ---------- */
+function $(id){return document.getElementById(id)}
+function val(id){return $(id).value}
+function tab(id){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===id));
+  if(id==="p3"&&!$("s-who").options.length){fillWho();fill();}
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.tab==="p3"){fillWho();fill();}tab(b.dataset.tab)});
+setInterval(()=>$("clock").textContent=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}),1000);
+$("clock").textContent=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+load(SAMPLE); resetSim();
+</script>
+</body>
+</html>
